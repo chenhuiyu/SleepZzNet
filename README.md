@@ -1,5 +1,7 @@
 # SleepZzNet
 
+[![CI](https://github.com/chenhuiyu/SleepZzNet/actions/workflows/test.yml/badge.svg)](https://github.com/chenhuiyu/SleepZzNet/actions/workflows/test.yml) [![Last commit](https://img.shields.io/github/last-commit/chenhuiyu/SleepZzNet)](https://github.com/chenhuiyu/SleepZzNet/commits) [![Stars](https://img.shields.io/github/stars/chenhuiyu/SleepZzNet?style=flat)](https://github.com/chenhuiyu/SleepZzNet/stargazers)
+
 **Single-channel EEG sleep staging with a residual CNN and a Transformer.** One 30-second epoch goes in per time step. A sequence of predictions comes out, one for each epoch.
 
 [中文说明](README.zh-CN.md) · [Published abstract](https://doi.org/10.1016/j.ijpsycho.2021.07.464) · [PDF](SleepZzNet_paper.pdf) · [Run the demo](#run-the-demo) · [Train on Sleep-EDF](#train-on-sleep-edf)
