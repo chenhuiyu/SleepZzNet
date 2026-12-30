@@ -20,7 +20,7 @@
 
 N1 improved most, from 23.87% to 49.96% F1. It remains the weakest stage. The evaluation retains up to 30 minutes of wake on either side of annotated sleep. Context includes future epochs and unlabeled statistics from the same night.
 
-[Reproduce the 10 folds](docs/protocol.md#reproduce-from-a-clean-checkout) · [Tree reports](results/benchmark.json) · [Neural and ensemble reports](results/temporal.json)
+[Reproduce the 10 folds](docs/protocol.md#reproduce-from-a-clean-checkout) · [Save and score a model](docs/protocol.md#save-a-model-for-an-unlabeled-night) · [Tree reports](results/benchmark.json) · [Neural and ensemble reports](results/temporal.json)
 
 ![Reference, held-out ensemble predictions and errors across the first retained Sleep-EDF night](docs/night.svg)
 

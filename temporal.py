@@ -38,6 +38,25 @@ def build_model(shape):
     return keras.Model(inputs, out)
 
 
+def fit_network(features, labels, valid, counts):
+    model = build_model(features.shape[1:])
+    model.compile(
+        optimizer=keras.optimizers.AdamW(learning_rate=0.001, weight_decay=0.005),
+        loss="sparse_categorical_crossentropy",
+    )
+
+    weights = (counts.max() / counts) ** 0.35
+    model.fit(
+        features,
+        labels,
+        sample_weight=valid * weights[labels],
+        epochs=12,
+        batch_size=64,
+        verbose=0,
+    )
+    return model
+
+
 def main():
     with np.load("data/oof.npz") as data:
         x, y, sid, idx, record, tree = [
@@ -55,21 +74,7 @@ def main():
         mu = x[~test].mean(0)
         scale = x[~test].std(0)
         features = np.clip((x - mu) / np.maximum(scale, 1e-5), -5, 5)[rows]
-        model = build_model(features.shape[1:])
-        model.compile(
-            optimizer=keras.optimizers.AdamW(learning_rate=0.001, weight_decay=0.005),
-            loss="sparse_categorical_crossentropy",
-        )
-        counts = np.bincount(y[~test])
-        weights = (counts.max() / counts) ** 0.35
-        model.fit(
-            features[tr],
-            y[rows[tr]],
-            sample_weight=valid[tr] * weights[y[rows[tr]]],
-            epochs=12,
-            batch_size=64,
-            verbose=0,
-        )
+        model = fit_network(features[tr], y[rows[tr]], valid[tr], np.bincount(y[~test]))
         prob = model.predict(features[te], verbose=0)[valid[te]]
         np.testing.assert_array_equal(rows[te][valid[te]], np.flatnonzero(test))
         probs[test] = prob

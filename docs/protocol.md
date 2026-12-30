@@ -50,3 +50,14 @@ The downloader resumes by verifying existing files. Skip conversion if the 39 va
 ## Attribution
 
 Bob Kemp, [Sleep-EDF Database Expanded](https://doi.org/10.13026/C2X676), version 1.0.0, PhysioNet. Data licensed under [ODC Attribution 1.0](https://opendatacommons.org/licenses/by/1-0/). The sleep-stage reference plot and derived statistics contain information from this database.
+
+## Save a model for an unlabeled night
+
+After the tree benchmark creates the feature cache, fit both components and save a reusable bundle. The example excludes subjects 00 and 01, then scores a night from subject 00.
+
+```bash
+python ensemble.py fit outputs/fold0 --exclude-fold 0
+python ensemble.py predict outputs/fold0 data/real/SC4001E0.npz outputs/night.csv
+```
+
+The bundle includes the LightGBM model, a Keras model and an NPZ containing training subject IDs and scaling statistics. The predictor reads only `x`, scalar `fs` and optional `epoch_index`. Supply a full prepared Fpz-Cz night in the same units as the training EDF files. The output CSV contains one class and five probabilities per retained epoch. If you omit `--exclude-fold`, fitting uses all 20 people. Evaluate that model on independent recordings only.

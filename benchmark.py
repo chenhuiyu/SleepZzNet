@@ -120,6 +120,22 @@ def smooth(probs, train_y, train_record, train_index, record, index):
     return labels
 
 
+def make_trees(rounds):
+    return LGBMClassifier(
+        n_estimators=rounds,
+        num_leaves=24,
+        learning_rate=0.075,
+        colsample_bytree=0.65,
+        min_child_samples=40,
+        reg_lambda=2,
+        random_state=42,
+        n_jobs=3,
+        deterministic=True,
+        force_col_wise=True,
+        verbosity=-1,
+    )
+
+
 def benchmark():
     X, y, sid, idx, record = prepare()
     print("Loaded", X.shape, np.bincount(y), flush=True)
@@ -130,19 +146,7 @@ def benchmark():
         train = ~test
         metrics = {}
         for name, width, rounds in [("epoch", 42, 85), ("context", X.shape[1], 125)]:
-            model = LGBMClassifier(
-                n_estimators=rounds,
-                num_leaves=24,
-                learning_rate=0.075,
-                colsample_bytree=0.65,
-                min_child_samples=40,
-                reg_lambda=2,
-                random_state=42,
-                n_jobs=3,
-                deterministic=True,
-                force_col_wise=True,
-                verbosity=-1,
-            )
+            model = make_trees(rounds)
             model.fit(X[train, :width], y[train])
             probs = model.booster_.predict(X[test, :width], num_threads=3)
             metrics[name] = measure(y[test], probs.argmax(1), 5)
