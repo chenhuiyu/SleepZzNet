@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="546" viewBox="0 0 1160 546" font-family="DejaVu Sans, sans-serif" role="img">
+<title>SLEEP-EDF    /    FIVE SLEEP STAGES</title>
+<rect x="0" y="0" width="1160" height="546" rx="18" fill="#f6f8fc" opacity="1"/>
+<rect x="32" y="29" width="6" height="56" rx="3" fill="#006c70" opacity="1"/>
+<text x="56" y="45" fill="#006c70" font-weight="700" text-anchor="start" font-size="16">SLEEP-EDF    /    FIVE SLEEP STAGES</text>
+<text x="55" y="82" fill="#132843" font-weight="700" text-anchor="start" font-size="29">Temporal context helps distinguish sleep stages</text>
+<text x="1120" y="45" fill="#465e79" font-weight="500" text-anchor="end" font-size="17">42,307 epochs    ·    39 nights</text>
+<text x="1120" y="81" fill="#132843" font-weight="700" text-anchor="end" font-size="19">Ten folds    /    20 people</text>
+<rect x="34" y="108" width="1092" height="1" rx="0" fill="#ced8e5" opacity="1"/>
+<text x="36" y="149" fill="#132843" font-weight="700" text-anchor="start" font-size="20">Macro F1  /  %</text>
+<text x="738" y="149" fill="#132843" font-weight="700" text-anchor="start" font-size="20">Predictions by true class</text>
+<text x="36" y="215.4" fill="#132843" font-weight="400" text-anchor="start" font-size="17">Single epoch · trees</text>
+<rect x="298" y="200.4" width="275" height="18" rx="5" fill="#e0e7f0" opacity="1"/>
+<rect x="298" y="200.4" width="194.03" height="18" rx="5" fill="#91a8c5" opacity="1"/>
+<text x="655" y="215.4" fill="#132843" font-weight="700" text-anchor="end" font-size="18">70.56%</text>
+<text x="36" y="268.2" fill="#132843" font-weight="400" text-anchor="start" font-size="17">Context · trees</text>
+<rect x="298" y="253.2" width="275" height="18" rx="5" fill="#e0e7f0" opacity="1"/>
+<rect x="298" y="253.2" width="215.77" height="18" rx="5" fill="#91a8c5" opacity="1"/>
+<text x="655" y="268.2" fill="#132843" font-weight="700" text-anchor="end" font-size="18">78.46%</text>
+<text x="36" y="321.0" fill="#132843" font-weight="400" text-anchor="start" font-size="17">Context + Viterbi</text>
+<rect x="298" y="306.0" width="275" height="18" rx="5" fill="#e0e7f0" opacity="1"/>
+<rect x="298" y="306.0" width="216.8" height="18" rx="5" fill="#91a8c5" opacity="1"/>
+<text x="655" y="321.0" fill="#132843" font-weight="700" text-anchor="end" font-size="18">78.84%</text>
+<text x="36" y="373.79999999999995" fill="#132843" font-weight="400" text-anchor="start" font-size="17">CNN + Transformer</text>
+<rect x="298" y="358.79999999999995" width="275" height="18" rx="5" fill="#e0e7f0" opacity="1"/>
+<rect x="298" y="358.79999999999995" width="218.34" height="18" rx="5" fill="#91a8c5" opacity="1"/>
+<text x="655" y="373.79999999999995" fill="#132843" font-weight="700" text-anchor="end" font-size="18">79.40%</text>
+<text x="36" y="426.6" fill="#132843" font-weight="700" text-anchor="start" font-size="17">Equal-weight ensemble</text>
+<rect x="298" y="411.6" width="275" height="18" rx="5" fill="#e0e7f0" opacity="1"/>
+<rect x="298" y="411.6" width="220.83" height="18" rx="5" fill="#006c70" opacity="1"/>
+<text x="655" y="426.6" fill="#006c70" font-weight="700" text-anchor="end" font-size="18">80.30%</text>
+<rect x="695" y="139" width="1" height="305" rx="0" fill="#d5deeb" opacity="1"/>
+<text x="810" y="230.7" fill="#465e79" font-weight="500" text-anchor="end" font-size="15">W</text>
+<text x="850.0" y="189" fill="#465e79" font-weight="500" text-anchor="middle" font-size="15">W</text>
+<rect x="821.0" y="203.0" width="57.0" height="44.4" rx="5" fill="#006c70" opacity="0.901"/>
+<text x="850.0" y="230.7" fill="white" font-weight="700" text-anchor="middle" font-size="15">7,409</text>
+<text x="910.0" y="189" fill="#465e79" font-weight="500" text-anchor="middle" font-size="15">N1</text>
+<rect x="881.0" y="203.0" width="57.0" height="44.4" rx="5" fill="#006c70" opacity="0.115"/>
+<text x="910.0" y="230.7" fill="#132843" font-weight="400" text-anchor="middle" font-size="16">481</text>
+<text x="970.0" y="189" fill="#465e79" font-weight="500" text-anchor="middle" font-size="15">N2</text>
+<rect x="941.0" y="203.0" width="57.0" height="44.4" rx="5" fill="#006c70" opacity="0.077"/>
+<text x="970.0" y="230.7" fill="#132843" font-weight="400" text-anchor="middle" font-size="16">150</text>
+<text x="1030.0" y="189" fill="#465e79" font-weight="500" text-anchor="middle" font-size="15">N3</text>
+<rect x="1001.0" y="203.0" width="57.0" height="44.4" rx="5" fill="#006c70" opacity="0.066"/>
+<text x="1030.0" y="230.7" fill="#132843" font-weight="400" text-anchor="middle" font-size="16">49</text>
+<text x="1090.0" y="189" fill="#465e79" font-weight="500" text-anchor="middle" font-size="15">REM</text>
+<rect x="1061.0" y="203.0" width="57.0" height="44.4" rx="5" fill="#006c70" opacity="0.082"/>
+<text x="1090.0" y="230.7" fill="#132843" font-weight="400" text-anchor="middle" font-size="16">195</text>
+<text x="810" y="278.1" fill="#465e79" font-weight="500" text-anchor="end" font-size="15">N1</text>
+<rect x="821.0" y="250.4" width="57.0" height="44.4" rx="5" fill="#006c70" opacity="0.219"/>
+<text x="850.0" y="278.1" fill="#132843" font-weight="400" text-anchor="middle" font-size="16">474</text>
+<rect x="881.0" y="250.4" width="57.0" height="44.4" rx="5" fill="#006c70" opacity="0.503"/>
+<text x="910.0" y="278.1" fill="#132843" font-weight="700" text-anchor="middle" font-size="15">1,321</text>
+<rect x="941.0" y="250.4" width="57.0" height="44.4" rx="5" fill="#006c70" opacity="0.254"/>
+<text x="970.0" y="278.1" fill="#132843" font-weight="400" text-anchor="middle" font-size="16">580</text>
+<rect x="1001.0" y="250.4" width="57.0" height="44.4" rx="5" fill="#006c70" opacity="0.064"/>
+<text x="1030.0" y="278.1" fill="#132843" font-weight="400" text-anchor="middle" font-size="16">12</text>
+<rect x="1061.0" y="250.4" width="57.0" height="44.4" rx="5" fill="#006c70" opacity="0.2"/>
+<text x="1090.0" y="278.1" fill="#132843" font-weight="400" text-anchor="middle" font-size="16">417</text>
+<text x="810" y="325.5" fill="#465e79" font-weight="500" text-anchor="end" font-size="15">N2</text>
+<rect x="821.0" y="297.8" width="57.0" height="44.4" rx="5" fill="#006c70" opacity="0.083"/>
+<text x="850.0" y="325.5" fill="#132843" font-weight="400" text-anchor="middle" font-size="16">435</text>
+<rect x="881.0" y="297.8" width="57.0" height="44.4" rx="5" fill="#006c70" opacity="0.084"/>
+<text x="910.0" y="325.5" fill="#132843" font-weight="400" text-anchor="middle" font-size="16">455</text>
+<rect x="941.0" y="297.8" width="57.0" height="44.4" rx="5" fill="#006c70" opacity="0.881"/>
+<text x="970.0" y="325.5" fill="white" font-weight="700" text-anchor="middle" font-size="15">15,551</text>
+<rect x="1001.0" y="297.8" width="57.0" height="44.4" rx="5" fill="#006c70" opacity="0.096"/>
+<text x="1030.0" y="325.5" fill="#132843" font-weight="400" text-anchor="middle" font-size="16">684</text>
+<rect x="1061.0" y="297.8" width="57.0" height="44.4" rx="5" fill="#006c70" opacity="0.096"/>
+<text x="1090.0" y="325.5" fill="#132843" font-weight="400" text-anchor="middle" font-size="16">674</text>
+<text x="810" y="372.9" fill="#465e79" font-weight="500" text-anchor="end" font-size="15">N3</text>
+<rect x="821.0" y="345.2" width="57.0" height="44.4" rx="5" fill="#006c70" opacity="0.067"/>
+<text x="850.0" y="372.9" fill="#132843" font-weight="400" text-anchor="middle" font-size="16">45</text>
+<rect x="881.0" y="345.2" width="57.0" height="44.4" rx="5" fill="#006c70" opacity="0.06"/>
+<text x="910.0" y="372.9" fill="#132843" font-weight="400" text-anchor="middle" font-size="16">2</text>
+<rect x="941.0" y="345.2" width="57.0" height="44.4" rx="5" fill="#006c70" opacity="0.147"/>
+<text x="970.0" y="372.9" fill="#132843" font-weight="400" text-anchor="middle" font-size="16">526</text>
+<rect x="1001.0" y="345.2" width="57.0" height="44.4" rx="5" fill="#006c70" opacity="0.905"/>
+<text x="1030.0" y="372.9" fill="white" font-weight="700" text-anchor="middle" font-size="15">5,129</text>
+<rect x="1061.0" y="345.2" width="57.0" height="44.4" rx="5" fill="#006c70" opacity="0.06"/>
+<text x="1090.0" y="372.9" fill="#132843" font-weight="400" text-anchor="middle" font-size="16">1</text>
+<text x="810" y="420.3" fill="#465e79" font-weight="500" text-anchor="end" font-size="15">REM</text>
+<rect x="821.0" y="392.6" width="57.0" height="44.4" rx="5" fill="#006c70" opacity="0.083"/>
+<text x="850.0" y="420.3" fill="#132843" font-weight="400" text-anchor="middle" font-size="16">186</text>
+<rect x="881.0" y="392.6" width="57.0" height="44.4" rx="5" fill="#006c70" opacity="0.087"/>
+<text x="910.0" y="420.3" fill="#132843" font-weight="400" text-anchor="middle" font-size="16">225</text>
+<rect x="941.0" y="392.6" width="57.0" height="44.4" rx="5" fill="#006c70" opacity="0.118"/>
+<text x="970.0" y="420.3" fill="#132843" font-weight="400" text-anchor="middle" font-size="16">474</text>
+<rect x="1001.0" y="392.6" width="57.0" height="44.4" rx="5" fill="#006c70" opacity="0.06"/>
+<text x="1030.0" y="420.3" fill="#132843" font-weight="400" text-anchor="middle" font-size="16">2</text>
+<rect x="1061.0" y="392.6" width="57.0" height="44.4" rx="5" fill="#006c70" opacity="0.892"/>
+<text x="1090.0" y="420.3" fill="white" font-weight="700" text-anchor="middle" font-size="15">6,830</text>
+<text x="36" y="477" fill="#465e79" font-weight="400" text-anchor="start" font-size="16">Every epoch is scored once, on a held-out person. The temporal models use offline context from the same night.</text>
+<text x="36" y="510" fill="#465e79" font-weight="400" text-anchor="start" font-size="15">Matrix  /  Equal-weight ensemble     ·     Rows are targets, columns are predictions. Cells show counts shaded by row fraction.</text>
+</svg>
