@@ -1,49 +1,42 @@
-'''
-Date: 2021-03-22 15:11:55
-LastEditors: Chenhuiyu
-LastEditTime: 2021-03-29 01:11:47
-FilePath: \\03-28-SleepZzNet\\run_train.py
-'''
+"""Train one subject fold. Fold numbers start at zero."""
+
 import argparse
-import os
+from pathlib import Path
 
 from train import train
 
 
-def run_train(dataset_name, output_dir, K_fold, random_seed):
-    """[Start Training]c
-
-    Args:
-        dataset_name (str): dataset name, such as sleepedf/sleepedfx
-        output_dir (str): path to save training logs,checkpoint,and predicted pictures
-        K_fold (int): K-fold cross validation
-        random_seed (int): random seed to select subjects file for cross validation
-    """
-    # dataset_name = 'sleepedf'
-    # output_dir = '\\5_epochs_filter_theta'
-    # random_seed = 0
-    config_file = os.path.join('config', f'{dataset_name}.py')
-    output_dir = os.path.join(output_dir, f'out_{dataset_name}_resnet')
-
-    # todo: add cross-validation
+def run_train(dataset_name, output_dir, K_fold, random_seed, **options):
+    config_file = Path(__file__).parent / "config" / f"{dataset_name}.py"
     train(
-        config_file=config_file,
-        output_dir=output_dir,
-        random_seed=random_seed,
+        config_file,
+        Path(output_dir)
+        / f"out_{dataset_name}_resnet"
+        / f"fold-{options.get('fold', 1)}",
+        random_seed,
+        n_folds=K_fold,
+        **options,
     )
 
 
-if __name__ == '__main__':
-    parser = argparse.ArgumentParser()
-    parser.add_argument('--dataset_name', type=str, default='sleepedf')
-    parser.add_argument('--output_dir', type=str, default='\\10_epochs')
-    parser.add_argument('--K_fold', type=int, default=10)
-    parser.add_argument('--random_seed', type=int, default=9)
-    args = parser.parse_args()
-
-    run_train(
-        dataset_name=args.dataset_name,
-        output_dir=args.output_dir,
-        K_fold=args.K_fold,
-        random_seed=args.random_seed,
+if __name__ == "__main__":
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument(
+        "--dataset_name",
+        "--dataset-name",
+        choices=["sleepedf", "sleepedfx"],
+        default="sleepedf",
     )
+    cli.add_argument("--output_dir", "--output-dir", default="outputs")
+    cli.add_argument("--data-dir")
+    cli.add_argument("--K_fold", "--folds", type=int, default=10)
+    cli.add_argument("--fold", type=int, default=1)
+    cli.add_argument("--random_seed", "--seed", type=int, default=9)
+    cli.add_argument("--epochs", dest="n_epochs", type=int)
+    cli.add_argument("--batch-size", type=int)
+    cli.add_argument("--sequence-length", dest="n_sleep_epochs", type=int)
+    cli.add_argument("--learning-rate", type=float)
+    cli.add_argument(
+        "--demo", action="store_true", help="One epoch on three synthetic recordings"
+    )
+    run_train(**vars(cli.parse_args()))

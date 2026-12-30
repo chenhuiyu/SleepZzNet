@@ -1,175 +1,62 @@
-'''
-Date: 2021-01-08 09:56:34
-LastEditors: Chenhuiyu
-LastEditTime: 2021-03-28 03:12:15
-FilePath: \\03-24-SleepZzNet\\data.py
-'''
-import glob
-import os
+"""Deterministic subject folds for the Sleep-EDF sleep-cassette recordings."""
+
 import re
-import shutil
+from pathlib import Path
 
 import numpy as np
 
-from plot import plot_label_true
-from utils import load_seq_ids
+
+def split_subjects(ids, folds, fold, seed):
+    ids = np.asarray(ids)
+    if (
+        len(np.unique(ids)) != len(ids)
+        or not 2 <= folds <= len(ids)
+        or not 0 <= fold < folds
+    ):
+        raise ValueError("Check subject IDs, number of folds and zero-based fold index")
+    test = np.array_split(ids, folds)[fold]
+    remaining = np.setdiff1d(ids, test)
+    if len(remaining) < 2:
+        raise ValueError("Need separate training and validation subjects")
+    val = np.random.default_rng(seed).choice(
+        remaining, max(1, round(len(remaining) * 0.1)), replace=False
+    )
+    return {
+        "train": np.setdiff1d(remaining, val).tolist(),
+        "val": sorted(val.tolist()),
+        "test": test.tolist(),
+    }
 
 
-def get_subject_files(dataset, files, sid):
-    """Get a list of files storing each subject data."
-
-    Args:
-        dataset (str): dataset name
-        files (list): files dir list
-        sid (int): sid
-
-    Returns:
-        subject_files: list of subject files names
-    """
-
-    # Pattern of the subject files from different datasets
-    if "mass" in dataset:
-        reg_exp = f".*-00{str(sid+1).zfill(2)} PSG.npz"
-        # reg_exp = "SS3_00{}\.npz$".format(str(sid+1).zfill(2))
-    elif "sleepedf" in dataset:
-        reg_exp = f"S[C|T][4|7]{str(sid).zfill(2)}[a-zA-Z0-9]+\.npz$"
-        # reg_exp = "[a-zA-Z0-9]*{}[1-9]E0\.npz$".format(str(sid).zfill(2))
-    elif "isruc" in dataset:
-        reg_exp = f"subject{sid+1}.npz"
-    else:
-        raise Exception("Invalid datasets.")
-
-    # Get the subject files based on ID
-    subject_files = []
-    for _, f in enumerate(files):
-        pattern = re.compile(reg_exp)
-        if pattern.search(f):
-            subject_files.append(f)
-
-    return subject_files
+def recordings(root, splits):
+    by_id = {}
+    for path in sorted(Path(root).glob("SC4*.npz")):
+        match = re.fullmatch(r"SC4(\d{2})[a-zA-Z0-9]+\.npz", path.name)
+        if match:
+            by_id.setdefault(int(match[1]), []).append(path)
+    missing = sorted({s for ids in splits.values() for s in ids} - set(by_id))
+    if missing:
+        raise FileNotFoundError(
+            f"Missing SC recordings for subjects {missing} in {root}. Run prepare_sleepedf.py first."
+        )
+    return {key: [p for sid in ids for p in by_id[sid]] for key, ids in splits.items()}
 
 
-def load_data(subject_files):
-    """[Load data from subject files.]
-
-    Args:
-        subject_files (str): subject files(.npz)
-
-    Returns:
-        signals, labels: len(signals)=len(labels)=subject files num
-    """
-
-    signals = []
-    labels = []
-    sampling_rate = None
-    for sf in subject_files:
-        with np.load(sf) as f:
-            x = f['x']
-            y = f['y']
-            fs = f['fs']
-
-            if sampling_rate is None:
-                sampling_rate = fs
-            elif sampling_rate != fs:
-                raise Exception("Mismatch sampling rate.")
-
-            x = np.squeeze(x)
-
-            # Casting
-            x = x.astype(np.float32)
-            y = y.astype(np.int32)
-
-            signals.append(x)
-            labels.append(y)
-    signals = np.array(signals, dtype=list)
-    labels = np.array(labels, dtype=list)
-    return signals, labels
-
-
-def load_datasets(
-    config,
-    logger,
-    fold_idx=1,
-    output_dir='./output/',
-    restart=False,
-    random_seed=9,
-    with_plot=False,
-):
-    """[load dataset from npz files]
-
-    Args:
-        config (str): config includes dataset dir and names
-        logger (logger): logger
-        # todo:fold_idx for k-fold validation
-        fold_idx (int): for k-fold validation. Defaults to 1.
-        output_dir (str): path to save training logs,checkpoint,and predicted pictures.
-        restart (bool): whether delete exists training logs and start new. Defaults to False.
-        random_seed (int): random seed to select subjects file for cross validation. Defaults to 9.
-        with_plot (bool): if is true ,plot the true sleep stage changing for every subjects. Defaults to False.
-
-    Returns:
-        train_dataset, valid_dataset, test_dataset: each dataset has 3 elements (x, y, length)
-    """
-    # Create output directory for the specified fold_idx
-    if restart:
-        if os.path.exists(output_dir):
-            shutil.rmtree(output_dir)
-        os.makedirs(output_dir)
-    else:
-        if not os.path.exists(output_dir):
-            os.makedirs(output_dir)
-
-    subject_files = glob.glob(os.path.join(config["data_dir"], "*.npz"))
-
-    # Load subject IDs
-    fname = "{}.txt".format(config["dataset"])
-    seq_sids = load_seq_ids(fname)
-    logger.info("Load generated SIDs from {}".format(fname))
-    logger.info("SIDs ({}): {}".format(len(seq_sids), seq_sids))
-
-    # Split training and test sets
-    fold_pids = np.array_split(seq_sids, config["n_folds"])
-    test_sids = fold_pids[fold_idx]
-    train_sids = np.setdiff1d(seq_sids, test_sids)
-
-    # Further split training set as validation set (10%)
-    n_valids = round(len(train_sids) * 0.10)
-
-    # Set random seed to control the randomness
-    np.random.seed(random_seed)
-    valid_sids = np.random.choice(train_sids, size=n_valids, replace=False)
-    train_sids = np.setdiff1d(train_sids, valid_sids)
-
-    logger.info("Train SIDs: ({}) {}".format(len(train_sids), train_sids))
-    logger.info("Valid SIDs: ({}) {}".format(len(valid_sids), valid_sids))
-    logger.info("Test SIDs: ({}) {}".format(len(test_sids), test_sids))
-
-    subject_files = np.hstack(subject_files)
-
-    # if with_plot is true. plot the label's change and saved as png
-    if with_plot is True:
-        _, labels = load_data(subject_files)
-        for i in range(len(labels)):
-            plot_label_true(subject_files[i], output_dir, labels[i])
-        logger.info("Plot the true sleep stage for all subjects and saved as png")
-
-    # Get corresponding files
-    train_dataset = get_split_data(train_sids, dataset=config["dataset"], subject_files=subject_files)
-    valid_dataset = get_split_data(valid_sids, dataset=config["dataset"], subject_files=subject_files)
-    test_dataset = get_split_data(test_sids, dataset=config["dataset"], subject_files=subject_files)
-
-    return train_dataset, valid_dataset, test_dataset
-
-
-def get_split_data(sids, dataset, subject_files):
-    files = []
-    for sid in sids:
-        files.append(get_subject_files(
-            dataset=dataset,
-            files=subject_files,
-            sid=sid,
-        ))
-    files = np.hstack(files)
-    dataset = load_data(files)
-    # x, y, length = get_mixed_subject_data(dataset)
-    return dataset
+def load_record(path, frequency, samples):
+    with np.load(path) as data:
+        if data["fs"].item() != frequency:
+            raise ValueError(f"{path}: expected {frequency} Hz")
+        x = data["x"].astype(np.float32)
+        y = data["y"].ravel()
+        indices = data["epoch_index"] if "epoch_index" in data else np.arange(len(y))
+    if x.shape != (len(y), samples) or not len(y) or not np.isfinite(x).all():
+        raise ValueError(f"{path}: invalid epoch data {x.shape}")
+    if not np.isin(y, np.arange(5)).all():
+        raise ValueError(f"{path}: expected stage IDs 0 to 4")
+    if (
+        indices.shape != y.shape
+        or not np.issubdtype(indices.dtype, np.integer)
+        or np.any(np.diff(indices) <= 0)
+    ):
+        raise ValueError(f"{path}: invalid epoch indices")
+    return x, y.astype(np.int32), indices
