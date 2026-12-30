@@ -1,9 +1,9 @@
-'''
+"""
 Date: 2021-03-22 19:00:32
 LastEditors: Chenhuiyu
 LastEditTime: 2021-03-26 17:54:32
 FilePath: \\03-25-SleepZzNet\\focal_loss.py
-'''
+"""
 
 import numpy as np
 import tensorflow as tf
@@ -39,25 +39,14 @@ def categorical_focal_loss(alpha, gamma=2.0):
     alpha = np.array(alpha, dtype=np.float32).reshape(-1)
 
     def categorical_focal_loss_fixed(y_true, y_pred):
-        y_true = tf.cast(tf.reshape(y_true, [-1]), dtype=tf.int32)
-        num_classes = tf.shape(y_pred)[-1]
-        y_true = tf.one_hot(indices=y_true, depth=num_classes, dtype=tf.float32)
-
-        epsilon = K.epsilon()
-        y_pred_clipped = K.clip(y_pred, epsilon, 1.0 - epsilon)
-
-        # Class weights: broadcast to prediction shape
-        alpha_t = tf.convert_to_tensor(alpha, dtype=tf.float32)
-        alpha_t = tf.reshape(alpha_t, [1, -1])
-        # Fallback if alpha length mismatches num_classes
-        alpha_t = tf.cond(
-            tf.equal(tf.shape(alpha_t)[1], num_classes),
-            lambda: alpha_t,
-            lambda: tf.ones([1, num_classes], dtype=tf.float32),
-        )
-
-        cross_entropy = -y_true * K.log(y_pred_clipped)
-        loss = alpha_t * K.pow(1 - y_pred_clipped, gamma) * cross_entropy
-        return K.mean(K.sum(loss, axis=-1))
+        # One row per epoch, including when the model emits (batch, time, classes).
+        probs = tf.reshape(y_pred, [-1, tf.shape(y_pred)[-1]])
+        labels = tf.cast(tf.reshape(y_true, [-1]), tf.int32)
+        tf.debugging.assert_equal(tf.shape(probs)[-1], len(alpha))
+        tf.debugging.assert_equal(tf.shape(probs)[0], tf.size(labels))
+        p = tf.gather(probs, labels, axis=1, batch_dims=1)
+        p = tf.clip_by_value(p, K.epsilon(), 1.0 - K.epsilon())
+        weights = tf.gather(tf.constant(alpha, dtype=p.dtype), labels)
+        return -tf.reduce_mean(weights * tf.pow(1 - p, gamma) * tf.math.log(p))
 
     return categorical_focal_loss_fixed

@@ -1,137 +1,130 @@
-'''
-Date: 2021-03-21 15:51:11
-LastEditors: Chenhuiyu
-LastEditTime: 2021-03-29 01:18:47
-FilePath: \\03-28-SleepZzNet\\train.py
-'''
-import importlib
-import logging
-import os
+"""Train on complete sequences and evaluate a single held-out subject fold."""
 
-import tensorflow as tf
+import json
+import runpy
+from pathlib import Path
 
 import numpy as np
-from callbacks import create_callbacks
-from data_load import load_datasets
-from data_processing import cal_classes_weight, data_processing
+from tensorflow import keras
+
+from data_load import recordings, split_subjects
+from data_processing import fit_scale, focal_weights, load_windows
 from focal_loss import categorical_focal_loss
-from logger import get_logger
+from report import evaluate
+from sleepstage import class_dict
 from SleepZznet import build_SleepZznet
-from utils import print_n_samples_each_class
-from data_augment import normalization, combine_N_sleep_epoch, signal_augment, filter_data, combine_overlapped
 
 
-def train(config_file, output_dir, random_seed):
-    """[train model]
+def synthetic_recordings(root, seed):
+    root.mkdir()
+    rng = np.random.default_rng(seed)
+    for sid in range(3):
+        x = rng.normal(size=(10, 3000)).astype(np.float32)
+        np.savez(root / f"SC4{sid:02d}1E0.npz", x=x, y=np.arange(10) % 5, fs=100)
 
-    Args:
-        config_file (str): the config file includes params for training and dataset
-        output_dir (str): path to save training logs,checkpoint,and predicted pictures
-        random_seed (int): random seed to select subjects file for cross validation
-    """
-    # get config from config file
-    spec = importlib.util.spec_from_file_location("*", config_file)
-    config = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(config)
-    config = config.train
 
-    # todo:处理这里，表示是否用了单独对某个波段的滤波
-    N_Filters = 1
-
-    # Create logger
-    tf.get_logger().setLevel(logging.ERROR)
-    log_file = os.path.join(output_dir, 'train.log')
-    logger = get_logger(log_file, level="info")
-    logger.info("-----------------------log created-------------------------")
-    logger.info("log file in :{}".format(log_file))
-
-    # load dataset
-    train_dataset, valid_dataset, test_dataset = load_datasets(
-        config,
-        output_dir=output_dir,
-        random_seed=random_seed,
-        logger=logger,
-        with_plot=False,
+def train(config_file, output_dir, random_seed, *, fold=1, demo=False, **overrides):
+    config = runpy.run_path(str(config_file))["train"].copy()
+    config.update({key: value for key, value in overrides.items() if value is not None})
+    keras.utils.set_random_seed(random_seed)
+    output = Path(output_dir)
+    if output.exists():
+        raise FileExistsError(f"Choose a new output directory: {output}")
+    if demo:
+        config.update(
+            data_dir=str(output / "synthetic"),
+            n_folds=3,
+            n_epochs=1,
+            batch_size=5,
+            n_sleep_epochs=2,
+        )
+        output.mkdir(parents=True)
+        synthetic_recordings(output / "synthetic", random_seed)
+        ids = np.arange(3)
+    else:
+        ids = np.loadtxt(
+            Path(__file__).with_name(config["dataset"] + ".txt"), dtype=int
+        )
+    splits = split_subjects(ids, config["n_folds"], fold, random_seed)
+    paths = recordings(config["data_dir"], splits)
+    x, y, _, _ = load_windows(paths["train"], config)
+    mean, std = fit_scale(x)
+    x -= mean
+    x /= std
+    val_x, val_y, _, _ = load_windows(paths["val"], config)
+    val_x -= mean
+    val_x /= std
+    alpha = focal_weights(y)
+    if not demo:
+        output.mkdir(parents=True, exist_ok=False)
+    manifest = dict(
+        synthetic=demo,
+        dataset=config["dataset"],
+        seed=random_seed,
+        fold=fold,
+        subjects=splits,
+        recordings={k: [p.name for p in v] for k, v in paths.items()},
+        mean=mean,
+        std=std,
+        alpha=alpha,
+        **{
+            k: config[k]
+            for k in (
+                "n_folds",
+                "n_sleep_epochs",
+                "frequency",
+                "epoch_length",
+                "n_epochs",
+                "batch_size",
+                "learning_rate",
+            )
+        },
     )
-
-    # print number of labels per classes and get classes_weight
-    logger.info("Train data and labels")
-    x_train, y_train, train_length = data_processing(train_dataset, config, logger)
-    classes_length = print_n_samples_each_class(y_train)
-    logger.info("Val data and labels")
-    x_val, y_val, val_length = data_processing(valid_dataset, config, logger)
-    print_n_samples_each_class(y_val)
-    logger.info("Test data and labels")
-    x_test, y_test, test_length = data_processing(test_dataset, config, logger)
-    print_n_samples_each_class(y_test)
-
-    CLASSES_WEIGHT, norm_weight = cal_classes_weight(classes_length, logger)
-
-    # x_train, y_train = combine_N_sleep_epoch(data=x_train, labels=y_train, length=train_length, N_SLEEP_EPOCHS=N_SLEEP_EPOCHS, n_fliters=N_Filters)
-    # x_val, y_val = combine_N_sleep_epoch(data=x_val, labels=y_val, length=val_length, N_SLEEP_EPOCHS=N_SLEEP_EPOCHS, n_fliters=N_Filters)
-
-    # warp data in Dataset Object
-    train_data = tf.data.Dataset.from_tensor_slices((x_train, y_train))
-    val_data = tf.data.Dataset.from_tensor_slices((x_val, y_val))
-
-    # the batchsize must be set on the dataset object
-    train_data = train_data.batch(config['batch_size'])
-    val_data = val_data.batch(config['batch_size'])
-
-    # built SleepZznet
-    SleepZznet = build_SleepZznet(
-        n_epochs=config['n_sleep_epochs'],
-        frequency=config['frequency'],
-        classes=config['n_classes'],
-        epoch_length=config['epoch_length'],
-        n_filters=N_Filters,
+    (output / "run.json").write_text(json.dumps(manifest, indent=2) + "\n")
+    model = build_SleepZznet(
+        n_epochs=config["n_sleep_epochs"],
+        frequency=config["frequency"],
+        epoch_length=config["epoch_length"],
+        classes=5,
     )
-
-    # plot model structure
-    tf.keras.utils.plot_model(model=SleepZznet, to_file=os.path.join(output_dir, 'model.png'), show_shapes=True, show_layer_names=False, dpi=300)
-    logger.info('Plot model structure to {}'.format(os.path.join(output_dir, 'model.png')))
-
-    with open(os.path.join(output_dir, 'model_summary.log'), 'w') as f:
-        SleepZznet.summary(print_fn=lambda x: f.write(x + '\n'))
-
-    # Create callbacks
-    callbacks_list = create_callbacks(
-        output_dir=output_dir,
-        logger=logger,
-        SleepZznet=SleepZznet,
-        x_val=x_val,
-        y_val=y_val,
-        BATCHSIZE=config['batch_size'],
-        val_length=val_length,
+    model.compile(
+        optimizer=keras.optimizers.Adam(learning_rate=config["learning_rate"]),
+        loss=categorical_focal_loss(alpha),
+        metrics=["sparse_categorical_accuracy"],
+        run_eagerly=demo,
     )
-
-    SleepZznet.compile(
-        optimizer='adam',
-        # focal loss on sparse integer labels
-        loss=categorical_focal_loss(alpha=norm_weight, gamma=2),
-        metrics=[tf.keras.metrics.SparseCategoricalAccuracy(name='acc')],
+    checkpoint = output / "best.weights.h5"
+    callbacks = [
+        keras.callbacks.TerminateOnNaN(),
+        keras.callbacks.CSVLogger(output / "history.csv"),
+        keras.callbacks.ModelCheckpoint(
+            checkpoint, monitor="val_loss", save_best_only=True, save_weights_only=True
+        ),
+        keras.callbacks.EarlyStopping(
+            monitor="val_loss", patience=config["no_improve_epochs"]
+        ),
+    ]
+    batch_size = config["batch_size"]
+    model.fit(
+        x,
+        y,
+        validation_data=(val_x, val_y),
+        batch_size=batch_size,
+        epochs=config["n_epochs"],
+        callbacks=callbacks,
+        verbose=2,
     )
-
-    # Model Fit
-    # todo: weighted Crossentropy fit
-    # SleepZznet.fit(train_data, epochs=config['n_epochs'], validation_data=val_data, callbacks=callbacks_list, class_weight=CLASSES_WEIGHT)
-    # todo: focal loss fit
-    SleepZznet.fit(
-        train_data,
-        epochs=config['n_epochs'],
-        validation_data=val_data,
-        callbacks=callbacks_list,
+    model.load_weights(checkpoint)
+    test_x, test_y, indices, counts = load_windows(paths["test"], config)
+    test_x -= mean
+    test_x /= std
+    probs = model.predict(test_x, batch_size=batch_size, verbose=0)
+    np.savez(
+        output / "predictions.npz",
+        probabilities=probs,
+        truth=test_y,
+        epoch_index=indices,
+        recording=np.repeat([p.name for p in paths["test"]], counts),
     )
-
-    # Evaluate
-    result = SleepZznet.evaluate(x_test, y_test, verbose=1)
-    logger.info('------------Evaluate------------')
-    logger.info(dict(zip(SleepZznet.metrics_names, result)))
-
-    # # Save model
-    # model_json = SleepZznet.to_json()
-    # with open(os.path.join(output_dir, "model.json"), "w") as json_file:
-    #     json_file.write(model_json)
-    # logger.info("Saved model to disk")
-    # SleepZznet.save_weights(os.path.join(output_dir, "SleepZznet.h5"))
-    # logger.info("Saved weights to disk")
+    evaluate(test_y, probs, [class_dict[i] for i in range(5)], output, synthetic=demo)
+    print(f"Saved run to {output}")

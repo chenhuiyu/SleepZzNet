@@ -6,8 +6,8 @@ FilePath: \\03-28-SleepZzNet\\resnet.py
 '''
 
 import tensorflow.keras.layers as layers
-from tensorflow.keras.layers import (Activation, BatchNormalization, Conv1D, Dropout, MaxPooling1D, ZeroPadding1D, Reshape, TimeDistributed)
-from tensorflow.python.keras import regularizers
+from tensorflow.keras.layers import (Activation, BatchNormalization, Conv1D, Dropout, MaxPooling1D, ZeroPadding1D, TimeDistributed)
+from tensorflow.keras import regularizers
 
 
 # Identity Block

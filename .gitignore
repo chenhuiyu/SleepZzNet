@@ -1,0 +1,13 @@
+
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.venv/
+.vscode/
+.history/
+data/
+outputs/
+save/
+*.keras
+*.weights.h5
