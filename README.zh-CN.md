@@ -8,7 +8,19 @@
 
 Huiyu Chen、Zhigang Yin、Peng Zhang、Panfei Liu 在 IOP 2021 发表的摘要报告了 **86.1% 的总体准确率**，实验使用 Sleep-EDF 的 20 名受试者。摘要提到 SENet，当前仓库的残差网络没有显式的 SE 模块。新版尚未在完整数据集上复现该结果。
 
-## 先看一张睡眠分期图
+## 真实数据十折实验
+
+![按人划分十折的模型对比与混淆矩阵](docs/benchmark.svg)
+
+新实验使用 [PhysioNet Sleep-EDF Expanded](https://doi.org/10.13026/C2X676) 中 20 人的 39 晚单通道脑电，合计 42,307 个有效片段。每折留出两人，同一个人的所有夜晚一起留出。用上下文树模型和时序 CNN + Transformer 等权融合，得到 **85.66% 准确率、80.30% 宏平均 F1 和 0.804 的 Cohen’s κ**。单片段树模型的准确率为 79.70%。N1 的 F1 从 23.87% 提高到 49.96%，仍是最难识别的一期。
+
+![第一晚真实分期与留出预测的逐片段对照](docs/night.svg)
+
+橙色标记表示模型和参考标注不一致的片段。这个离线实验按参考标注截取睡眠前后各最多 30 分钟清醒期，使用整晚的无标签统计量及前后文。原论文的 86.1% 是独立的历史结果。数据与图表来源为 Bob Kemp，PhysioNet Sleep-EDF Expanded 1.0.0，[ODC-By 1.0](https://opendatacommons.org/licenses/by/1-0/)。
+
+[复现实验命令](docs/protocol.md#reproduce-from-a-clean-checkout) · [树模型逐折结果](results/benchmark.json) · [神经网络与融合逐折结果](results/temporal.json)
+
+## 用合成数据体验原始网络
 
 在 Python 3.12 虚拟环境中，从仓库根目录运行以下命令。示例用三份合成记录训练一轮，再加载验证损失最低的权重，对留出的记录做推理。
 

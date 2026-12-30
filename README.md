@@ -4,9 +4,33 @@
 
 [中文说明](README.zh-CN.md) · [Published abstract](https://doi.org/10.1016/j.ijpsycho.2021.07.464) · [PDF](SleepZzNet_paper.pdf) · [Run the demo](#run-the-demo) · [Train on Sleep-EDF](#train-on-sleep-edf)
 
+## Real-data benchmark
+
+**85.66% accuracy · 80.30% macro-F1 · 0.804 Cohen’s κ** across 42,307 epochs from 39 nights. Each person appears in the test set once. These results come from the new offline spectral ensemble on [Sleep-EDF Expanded](https://physionet.org/content/sleep-edfx/1.0.0/).
+
+![Pooled macro-F1 and confusion counts over ten held-out subject folds](docs/benchmark.svg)
+
+| Model | Accuracy | Balanced accuracy | Macro-F1 |
+| --- | ---: | ---: | ---: |
+| Single-epoch trees | 79.70% | 70.72% | 70.56% |
+| Context trees | 85.14% | 78.14% | 78.46% |
+| Context trees + Viterbi | 85.14% | 78.95% | 78.84% |
+| Temporal CNN + Transformer | 84.35% | 80.47% | 79.40% |
+| Equal-weight ensemble | **85.66%** | **80.47%** | **80.30%** |
+
+N1 improved most, from 23.87% to 49.96% F1. It remains the weakest stage. The evaluation retains up to 30 minutes of wake on either side of annotated sleep. Context includes future epochs and unlabeled statistics from the same night.
+
+[Reproduce the 10 folds](docs/protocol.md#reproduce-from-a-clean-checkout) · [Tree reports](results/benchmark.json) · [Neural and ensemble reports](results/temporal.json)
+
+![Reference, held-out ensemble predictions and errors across the first retained Sleep-EDF night](docs/night.svg)
+
+The example is the first recording in file order. Reference stages and statistics derive from Bob Kemp, [Sleep-EDF Expanded v1.0.0](https://doi.org/10.13026/C2X676), PhysioNet, [ODC-By 1.0](https://opendatacommons.org/licenses/by/1-0/).
+
+## Original research and raw EEG model
+
 ![Single-channel EEG passes through a shared residual CNN and temporal Transformer to predict W, N1, N2, N3 or REM at each epoch.](docs/model.svg)
 
-**86.1% overall accuracy** on Sleep-EDF, 20 subjects, as reported by **Huiyu Chen**, Zhigang Yin, Peng Zhang and Panfei Liu in the *International Journal of Psychophysiology*, IOP 2021. The published abstract describes a modified ResNet with squeeze-and-excitation. The [backbone here](resnet.py) uses residual blocks without explicit squeeze-and-excitation. This revision has no independently reproduced benchmark score.
+**86.1% overall accuracy** on Sleep-EDF, 20 subjects, as reported by **Huiyu Chen**, Zhigang Yin, Peng Zhang and Panfei Liu in the *International Journal of Psychophysiology*, IOP 2021. The published abstract describes a modified ResNet with squeeze-and-excitation. The [backbone here](resnet.py) uses residual blocks without explicit squeeze-and-excitation. The new benchmark uses a separate spectral model. The raw EEG demo below checks the historical code path.
 
 ## Run the demo
 
@@ -53,7 +77,7 @@ To score another recording, pass its NPZ with `x` of shape `(epochs, 3000)`, sca
 ```bash
 python inference.py outputs/edf/out_sleepedf_resnet/fold-0 \
   data/sleepedf/sleep-cassette/eeg_fpz_cz/SC4001E0.npz --output outputs/night
-python -m pip install pytest
+python -m pip install pytest -r requirements-benchmark.txt
 python -m pytest -q tests
 ```
 
