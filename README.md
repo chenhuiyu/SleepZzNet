@@ -107,3 +107,7 @@ python -m pytest -q tests
 ```
 
 Related work by Huiyu Chen · [VitEmoNet](https://github.com/chenhuiyu/VitEmoNet) · [OpenBCI eye movement](https://github.com/chenhuiyu/OpenBCI-EOG-Movement)
+
+---
+
+[Project map · 项目地图](https://github.com/chenhuiyu/chenhuiyu.github.io#项目地图--project-map) · [EEG emotion recognition](https://github.com/chenhuiyu/VitEmoNet) · [Eye movement](https://github.com/chenhuiyu/OpenBCI-EOG-Movement)
