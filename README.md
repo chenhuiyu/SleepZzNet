@@ -2,7 +2,12 @@
 
 [![CI](https://github.com/chenhuiyu/SleepZzNet/actions/workflows/test.yml/badge.svg)](https://github.com/chenhuiyu/SleepZzNet/actions/workflows/test.yml) [![Last commit](https://img.shields.io/github/last-commit/chenhuiyu/SleepZzNet)](https://github.com/chenhuiyu/SleepZzNet/commits) [![Stars](https://img.shields.io/github/stars/chenhuiyu/SleepZzNet?style=flat)](https://github.com/chenhuiyu/SleepZzNet/stargazers)
 
-**Single-channel EEG sleep staging with a residual CNN and a Transformer.** One 30-second epoch goes in per time step. A sequence of predictions comes out, one for each epoch.
+**How much does neighboring EEG help classify a 30-second sleep epoch?** In the offline Sleep-EDF comparison, adding temporal context to the tree model raised macro-F1 from **70.56% to 78.46%**.
+
+There are two ways to use this repository.
+
+- **Revisit the original architecture** in [the raw EEG model](#original-research-and-raw-eeg-model). A residual CNN and Transformer produce a label for each epoch in a sequence.
+- **Audit the newer benchmark** in [the model comparison](#real-data-benchmark). The headline **85.66% accuracy** belongs to the spectral ensemble. Keep that figure separate when citing the original research.
 
 [中文说明](README.zh-CN.md) · [Published abstract](https://doi.org/10.1016/j.ijpsycho.2021.07.464) · [PDF](SleepZzNet_paper.pdf) · [Run the demo](#run-the-demo) · [Train on Sleep-EDF](#train-on-sleep-edf)
 
